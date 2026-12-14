@@ -32,7 +32,7 @@ dependencies = [
     "pyarrow>=26.0.1",
     "polars>=2.2.0",
     "scipy>=1.16.0",
-    "svy>=0.37.0,<0.38",
+    "svy>=2026.0,<2026.1",
 ]
 
 [project.scripts]
