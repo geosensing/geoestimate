@@ -5,7 +5,7 @@ build-backend = "uv_build"
 [project]
 name = "geoestimate"
 version = "0.1.1"
-description = "Design-aware estimation for spatial observation samples"
+description = "Design-aware means, totals and ratios with standard errors for spatial field samples"
 readme = "README.md"
 requires-python = ">=3.13"
 license = "MIT"
@@ -43,6 +43,7 @@ Homepage = "https://github.com/geosensing/geoestimate"
 Repository = "https://github.com/geosensing/geoestimate"
 Documentation = "https://geosensing.github.io/geoestimate/"
 Issues = "https://github.com/geosensing/geoestimate/issues"
+Changelog = "https://github.com/geosensing/geoestimate/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 # The real geo_sampling to allocator pipeline, used by geoestimate.pipeline and the

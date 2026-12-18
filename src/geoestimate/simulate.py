@@ -471,6 +471,37 @@ class PipelineResult:
         }
 
 
+def _ratio_fit(
+    frame: pd.DataFrame, se_method: str, ci_level: float, simulation: int
+) -> tuple[float, float, float, float] | None:
+    """Estimate the women's share in one simulated sample.
+
+    Args:
+        frame: One row per observation, with ``n_women``, ``n_people`` and
+            ``itinerary_id`` columns.
+        se_method: Standard-error method, as passed to the simulation.
+        ci_level: Confidence level of the interval.
+        simulation: Simulation index, used as the bootstrap seed.
+
+    Returns:
+        The estimate, its standard error and the interval's ends, or None
+        when any of the last three is not finite.
+    """
+    res = Sample(frame, cluster="itinerary_id").ratio(
+        "n_women",
+        "n_people",
+        inference=_inference_method(se_method),
+        confidence_level=ci_level,
+        bootstrap_reps=599,
+        seed=simulation,
+    )
+    se = res.standard_error
+    lo, hi = res.confidence_interval
+    if not (np.isfinite(se) and np.isfinite(lo) and np.isfinite(hi)):
+        return None
+    return float(res.estimate), float(se), float(lo), float(hi)
+
+
 def _inference_method(se_method: str) -> InferenceMethod:
     """Translate simulation vocabulary to the stable inference vocabulary."""
     methods: dict[str, InferenceMethod] = {
@@ -570,20 +601,12 @@ def run_pipeline(
         df = collect(pop, pipe, cfg, route_rng)
         if len(df) < cfg.n_itineraries:
             continue
-        res = Sample(df, cluster="itinerary_id").ratio(
-            "n_women",
-            "n_people",
-            inference=_inference_method(se_method),
-            confidence_level=ci_level,
-            bootstrap_reps=599,
-            seed=simulation,
-        )
-        se = res.standard_error
-        lo, hi = res.confidence_interval
-        if not (np.isfinite(se) and np.isfinite(lo) and np.isfinite(hi)):
+        fit = _ratio_fit(df, se_method, ci_level, simulation)
+        if fit is None:
             continue
+        estimate, se, lo, hi = fit
         valid += 1
-        diffs.append(res.estimate - pop.beta_true)
+        diffs.append(estimate - pop.beta_true)
         ses.append(se)
         covers += int(lo <= pop.beta_true <= hi)
         ns.append(float(len(df)))
@@ -693,20 +716,12 @@ def evaluate_scene(
                 "timestamp": ts,
             }
         )
-        res = Sample(frames, cluster="itinerary_id").ratio(
-            "n_women",
-            "n_people",
-            inference=_inference_method(se_method),
-            confidence_level=ci_level,
-            bootstrap_reps=599,
-            seed=simulation,
-        )
-        se = res.standard_error
-        lo, hi = res.confidence_interval
-        if not (np.isfinite(se) and np.isfinite(lo) and np.isfinite(hi)):
+        fit = _ratio_fit(frames, se_method, ci_level, simulation)
+        if fit is None:
             continue
+        estimate, se, lo, hi = fit
         valid += 1
-        diffs.append(res.estimate - pop.beta_true)
+        diffs.append(estimate - pop.beta_true)
         ses.append(se)
         covers += int(lo <= pop.beta_true <= hi)
         if spatial_diag:
