@@ -32,7 +32,7 @@ dependencies = [
     "pyarrow>=26.0.1",
     "polars>=2.2.0",
     "scipy>=1.16.0",
-    "svy>=2026.0,<2026.1",
+    "svy>=2026.1,<2026.2",
 ]
 
 [project.scripts]
@@ -68,7 +68,7 @@ allow-init-docstring = true
 exclude = '\.venv|tests|docs'
 
 [dependency-groups]
-dev = ["ruff>=0.17.6", "pandas-stubs", "scipy-stubs", "pyright>=1.1.390", "pydoclint>=0.5", "pytest>=8"]
+dev = ["ruff>=0.17.7", "pandas-stubs", "scipy-stubs", "pyright>=1.1.390", "pydoclint>=0.5", "pytest>=8"]
 test = [
     "pytest>=9.1.1",
     "pytest-cov>=4.1.0",
@@ -80,10 +80,10 @@ docs = [
     "sphinx>=9.2.0",
     "furo",
     "myst-parser>=5.2.0",
-    "linkify-it-py>=2.0",
+    "linkify-it-py>=2.2.1",
     "sphinx-copybutton>=0.5",
     "sphinx-design>=0.8.0",
-    "soupsieve>=4.1.4",
+    "soupsieve>=4.1.5",
     "py-canon @ git+https://github.com/gojiplus/py-canon@v1.3.0",
 ]
 
