@@ -1,4 +1,4 @@
-# geoestimate
+# geoestimate: design-aware means, totals and ratios for spatial samples
 
 Design-aware estimates for spatial observation samples.
 
