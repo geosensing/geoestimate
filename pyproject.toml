@@ -32,7 +32,7 @@ dependencies = [
     "pyarrow>=27.0.0",
     "polars>=2.2.0",
     "scipy>=1.16.0",
-    "svy>=2026.1,<2026.2",
+    "svy>=2026.1.1,<2026.2",
 ]
 
 [project.scripts]
@@ -68,7 +68,7 @@ allow-init-docstring = true
 exclude = '\.venv|tests|docs'
 
 [dependency-groups]
-dev = ["ruff>=0.17.7", "pandas-stubs", "scipy-stubs", "pyright>=1.1.390", "pydoclint>=0.5", "pytest>=8"]
+dev = ["ruff>=0.17.8", "pandas-stubs", "scipy-stubs", "pyright>=1.1.390", "pydoclint>=0.5", "pytest>=8"]
 test = [
     "pytest>=9.1.1",
     "pytest-cov>=4.1.0",
@@ -79,11 +79,11 @@ test = [
 docs = [
     "sphinx>=9.2.0",
     "furo",
-    "myst-parser>=5.2.0",
-    "linkify-it-py>=2.2.1",
+    "myst-parser>=5.2.1",
+    "linkify-it-py>=2.2.3",
     "sphinx-copybutton>=0.5",
     "sphinx-design>=0.8.0",
-    "soupsieve>=4.1.5",
+    "soupsieve>=4.1.6",
     "py-canon @ git+https://github.com/gojiplus/py-canon@v1.3.0",
 ]
 
@@ -99,6 +99,8 @@ addopts = ["-ra", "--strict-config", "--strict-markers"]
 source = ["src"]
 
 [tool.preen]
+# pillow 13.0.0 is the latest PyPI release; drop once a fix for CVE-2026-137940 ships.
+audit_ignore = ["CVE-2026-137940"]
 
 [tool.ruff]
 line-length = 88
