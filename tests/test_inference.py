@@ -320,6 +320,38 @@ def test_share_at_least_rejects_non_real_threshold(
         )
 
 
+def test_sample_rejects_duplicate_columns_and_boolean_weights(
+    frames: pd.DataFrame,
+) -> None:
+    duplicate = pd.DataFrame([[1.0, 2.0], [3.0, 4.0]], columns=["x", "x"])
+    with pytest.raises(ValueError, match="duplicate column names"):
+        Sample(duplicate)
+    with pytest.raises(ValueError, match="not boolean"):
+        Sample(frames.assign(w=True), weights="w")
+
+
+def test_numpy_integral_options_are_supported(frames: pd.DataFrame) -> None:
+    sample = Sample(frames, cluster="itinerary_id")
+    total_int = sample.total("n_people", population_size=10)
+    total_np = sample.total(
+        "n_people",
+        population_size=np.int64(10),  # type: ignore[arg-type]
+    )
+    assert total_np.estimate == pytest.approx(total_int.estimate)
+    assert total_np.population_size == 10
+    assert type(total_np.population_size) is int
+
+    boot_int = sample.mean("n_people", inference="bootstrap", bootstrap_reps=20, seed=4)
+    boot_np = sample.mean(
+        "n_people",
+        inference="bootstrap",
+        bootstrap_reps=np.int64(20),  # type: ignore[arg-type]
+        seed=np.int64(4),  # type: ignore[arg-type]
+    )
+    assert boot_np.standard_error == boot_int.standard_error
+    assert boot_np.confidence_interval == boot_int.confidence_interval
+
+
 def test_diagnostics_match_direct_definitions(frames: pd.DataFrame) -> None:
     result = Sample(frames, cluster="itinerary_id").mean("n_people")
     diagnostics = result.diagnostics

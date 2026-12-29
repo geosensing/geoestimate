@@ -1,7 +1,7 @@
 """Point estimates and uncertainty, with variance estimation delegated to ``svy``."""
 
 from dataclasses import dataclass, replace
-from numbers import Real
+from numbers import Integral, Real
 from typing import Literal
 
 import numpy as np
@@ -169,11 +169,11 @@ def _validate_options(
         raise ValueError("confidence_level must be finite and strictly between 0 and 1")
     if not 0 < confidence_level < 1:
         raise ValueError("confidence_level must be finite and strictly between 0 and 1")
-    if isinstance(bootstrap_reps, bool) or not isinstance(bootstrap_reps, int):
+    if isinstance(bootstrap_reps, bool) or not isinstance(bootstrap_reps, Integral):
         raise TypeError("bootstrap_reps must be an integer")
     if bootstrap_reps < 2:
         raise ValueError("bootstrap_reps must be at least 2")
-    if seed is not None and (isinstance(seed, bool) or not isinstance(seed, int)):
+    if seed is not None and (isinstance(seed, bool) or not isinstance(seed, Integral)):
         raise TypeError("seed must be an integer or None")
     if inference == "cluster" and not has_clusters:
         raise ValueError("cluster inference requires a declared cluster column")
@@ -242,7 +242,12 @@ def _run_inference(
             raise ValueError(
                 "bootstrap inference is not available for stratified samples"
             )
-        draws = _bootstrap_distribution(estimand, design, bootstrap_reps, seed)
+        draws = _bootstrap_distribution(
+            estimand,
+            design,
+            int(bootstrap_reps),
+            None if seed is None else int(seed),
+        )
         standard_error = float(np.std(draws, ddof=1))
         quantiles = np.quantile(draws, [alpha / 2, 1 - alpha / 2])
         interval = (float(quantiles[0]), float(quantiles[1]))

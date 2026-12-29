@@ -16,7 +16,7 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
-from .spatial import haversine_matrix
+from .spatial import _validate_lon_lat, haversine_matrix
 
 _PIPELINE_HINT = "install the pipeline extra:  pip install geoestimate[pipeline]"
 
@@ -94,7 +94,8 @@ def points_from_roads(roads: pd.DataFrame | str, per_segment: int = 1) -> pd.Dat
     Accepts a DataFrame or a CSV path with the ``geo_sampling`` / ``allocator``
     columns ``start_lat, start_long, end_lat, end_long`` (and returns
     ``longitude``/``latitude``). If the frame already has ``longitude`` /
-    ``latitude`` it is returned unchanged.
+    ``latitude``, those two validated numeric columns are returned as a new
+    DataFrame and ``per_segment`` is ignored.
 
     ``per_segment`` interpolates that many evenly-spaced points along each
     segment (1 = midpoint). Densifying gives a larger candidate universe and
@@ -110,14 +111,11 @@ def points_from_roads(roads: pd.DataFrame | str, per_segment: int = 1) -> pd.Dat
     if not isinstance(df, pd.DataFrame) or df.empty:
         raise ValueError("roads must contain at least one row")
     if {"longitude", "latitude"}.issubset(df.columns):
-        points = pd.DataFrame(
-            {
-                "longitude": df["longitude"].to_numpy(dtype=float),
-                "latitude": df["latitude"].to_numpy(dtype=float),
-            }
+        lon_values, lat_values = _validate_lon_lat(
+            df["longitude"].to_numpy(dtype=float),
+            df["latitude"].to_numpy(dtype=float),
         )
-        haversine_matrix(points["longitude"].to_numpy(), points["latitude"].to_numpy())
-        return points
+        return pd.DataFrame({"longitude": lon_values, "latitude": lat_values})
     needed = {"start_lat", "start_long", "end_lat", "end_long"}
     if not needed.issubset(df.columns):
         raise ValueError(
@@ -132,9 +130,8 @@ def points_from_roads(roads: pd.DataFrame | str, per_segment: int = 1) -> pd.Dat
     fracs = (np.arange(per_segment) + 0.5) / per_segment
     lon = (s_lon[:, None] + fracs[None, :] * (e_lon - s_lon)[:, None]).ravel()
     lat = (s_lat[:, None] + fracs[None, :] * (e_lat - s_lat)[:, None]).ravel()
-    points = pd.DataFrame({"longitude": lon, "latitude": lat})
-    haversine_matrix(points["longitude"].to_numpy(), points["latitude"].to_numpy())
-    return points
+    lon_values, lat_values = _validate_lon_lat(lon, lat)
+    return pd.DataFrame({"longitude": lon_values, "latitude": lat_values})
 
 
 def build_itineraries(
@@ -166,7 +163,7 @@ def build_itineraries(
         raise ValueError("points must be a non-empty DataFrame")
     if not {"longitude", "latitude"}.issubset(points.columns):
         raise ValueError("points must contain longitude and latitude")
-    haversine_matrix(
+    _validate_lon_lat(
         points["longitude"].to_numpy(dtype=float),
         points["latitude"].to_numpy(dtype=float),
     )
@@ -248,10 +245,11 @@ def assign_visit_times(
     if seed is not None and (isinstance(seed, bool) or not isinstance(seed, int)):
         raise TypeError("seed must be an integer or None")
 
-    lon = points["longitude"].to_numpy(dtype=float)
-    lat = points["latitude"].to_numpy(dtype=float)
+    lon, lat = _validate_lon_lat(
+        points["longitude"].to_numpy(dtype=float),
+        points["latitude"].to_numpy(dtype=float),
+    )
     n = len(lon)
-    haversine_matrix(lon, lat)
     if not routes:
         raise ValueError("routes must contain at least one itinerary")
     if any(not route for route in routes):

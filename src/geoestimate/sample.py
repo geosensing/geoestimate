@@ -3,7 +3,7 @@
 from collections.abc import Mapping
 from copy import copy
 from dataclasses import replace
-from numbers import Real
+from numbers import Integral, Real
 from pathlib import Path
 
 import numpy as np
@@ -55,6 +55,8 @@ class Sample:
             raise TypeError("data must be a pandas DataFrame")
         if len(data) < 2:
             raise ValueError("data must contain at least two rows")
+        if data.columns.has_duplicates:
+            raise ValueError("data cannot contain duplicate column names")
 
         copied = data.copy(deep=True).reset_index(drop=True)
         for role, column in (
@@ -67,6 +69,8 @@ class Sample:
         if weights is None:
             weight_values = np.ones(len(copied), dtype=float)
         else:
+            if pd.api.types.is_bool_dtype(copied[weights]):
+                raise ValueError(f"column {weights!r} must be numeric, not boolean")
             try:
                 weight_values = copied[weights].to_numpy(dtype=float)
             except (TypeError, ValueError) as error:
@@ -332,9 +336,10 @@ class Sample:
             if population_size is None:
                 raise ValueError("population_size is required without weights")
             if isinstance(population_size, bool) or not isinstance(
-                population_size, int
+                population_size, Integral
             ):
                 raise TypeError("population_size must be an integer")
+            population_size = int(population_size)
             if population_size < len(self._data):
                 raise ValueError("population_size must be at least the sample size")
             estimand = _Estimand(

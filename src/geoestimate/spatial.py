@@ -74,6 +74,21 @@ def _validate_distance_matrix(dist: np.ndarray, n: int) -> np.ndarray:
 # ─── Pairwise distance matrices (the "axes") ─────────────────────────
 
 
+def _validate_lon_lat(
+    lon: np.ndarray, lat: np.ndarray
+) -> tuple[np.ndarray, np.ndarray]:
+    """Validate aligned, finite longitude and latitude vectors in O(n)."""
+    lon_values = _as_finite_vector(lon, "lon")
+    lat_values = _as_finite_vector(lat, "lat")
+    if lon_values.shape != lat_values.shape:
+        raise ValueError("lon and lat must have the same length")
+    if np.any((lon_values < -180) | (lon_values > 180)):
+        raise ValueError("longitude must lie between -180 and 180 degrees")
+    if np.any((lat_values < -90) | (lat_values > 90)):
+        raise ValueError("latitude must lie between -90 and 90 degrees")
+    return lon_values, lat_values
+
+
 def haversine_matrix(lon: np.ndarray, lat: np.ndarray) -> np.ndarray:
     """Pairwise great-circle distances in meters between lon/lat points.
 
@@ -83,19 +98,8 @@ def haversine_matrix(lon: np.ndarray, lat: np.ndarray) -> np.ndarray:
 
     Returns:
         n×n symmetric matrix of distances in meters (zero diagonal).
-
-    Raises:
-        ValueError: If coordinates are misaligned, nonfinite, or outside valid
-            longitude and latitude bounds.
     """
-    lon_values = _as_finite_vector(lon, "lon")
-    lat_values = _as_finite_vector(lat, "lat")
-    if lon_values.shape != lat_values.shape:
-        raise ValueError("lon and lat must have the same length")
-    if np.any((lon_values < -180) | (lon_values > 180)):
-        raise ValueError("longitude must lie between -180 and 180 degrees")
-    if np.any((lat_values < -90) | (lat_values > 90)):
-        raise ValueError("latitude must lie between -90 and 90 degrees")
+    lon_values, lat_values = _validate_lon_lat(lon, lat)
     lon_r = np.radians(lon_values)
     lat_r = np.radians(lat_values)
     dlon = lon_r[:, None] - lon_r[None, :]
