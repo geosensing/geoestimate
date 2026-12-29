@@ -301,6 +301,25 @@ def test_ratio_denominator_domains(frames: pd.DataFrame) -> None:
         sample.mean_of_ratios("n_women", "n_people")
 
 
+@pytest.mark.parametrize("threshold", [np.nan, np.inf, -np.inf])
+def test_share_at_least_rejects_nonfinite_threshold(
+    frames: pd.DataFrame, threshold: float
+) -> None:
+    with pytest.raises(ValueError, match="threshold must be finite"):
+        Sample(frames).share_at_least("n_people", threshold)
+
+
+@pytest.mark.parametrize("threshold", [True, "2"])
+def test_share_at_least_rejects_non_real_threshold(
+    frames: pd.DataFrame, threshold: object
+) -> None:
+    with pytest.raises(TypeError, match="threshold must be a real number"):
+        Sample(frames).share_at_least(
+            "n_people",
+            threshold,  # type: ignore[arg-type]
+        )
+
+
 def test_diagnostics_match_direct_definitions(frames: pd.DataFrame) -> None:
     result = Sample(frames, cluster="itinerary_id").mean("n_people")
     diagnostics = result.diagnostics

@@ -3,6 +3,7 @@
 from collections.abc import Mapping
 from copy import copy
 from dataclasses import replace
+from numbers import Real
 from pathlib import Path
 
 import numpy as np
@@ -275,7 +276,11 @@ class Sample:
         seed: int | None = None,
     ) -> Estimate:
         """Estimate the population share of units at or above a threshold."""
-        at_least = (self._numeric(variable) >= threshold).astype(float)
+        if isinstance(threshold, bool) or not isinstance(threshold, Real):
+            raise TypeError("threshold must be a real number")
+        if not np.isfinite(threshold):
+            raise ValueError("threshold must be finite")
+        at_least = (self._numeric(variable) >= float(threshold)).astype(float)
         return self._run(
             _Estimand("share_at_least", (variable,), "mean", at_least),
             inference=inference,
