@@ -80,6 +80,10 @@ def test_invalid_declarations_are_rejected(data: pd.DataFrame) -> None:
         Sample(data).post_stratify(
             "cell", {"residential": 0.5, "tertiary": 0.5, "primary": 0.5}
         )
+    with pytest.raises(ValueError, match="sum to one"):
+        Sample(data, weights="w").post_stratify(
+            "cell", {"residential": 0.500009, "tertiary": 0.25, "primary": 0.25}
+        )
     with pytest.raises(ValueError, match="not used with declared weights"):
         Sample(data, weights="w").total("y", population_size=10_000)
     with pytest.raises(ValueError, match="required without weights"):
