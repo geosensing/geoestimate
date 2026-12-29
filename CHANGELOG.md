@@ -4,6 +4,8 @@ This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased
 
+## 0.2.0 - 2026-12-28
+
 ### Added
 
 - `Sample` accepts `weights` and `strata`. Means, ratios, and means of ratios
@@ -17,6 +19,7 @@ This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- Require Python 3.13 or newer.
 - Variance estimation is delegated to `svy`. Because `svy` runs on polars,
   worker processes must be started with `spawn` or `forkserver`, not `fork`.
 - A weighted total after `post_stratify` keeps the sampling error of the
@@ -24,6 +27,19 @@ This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   size.
 - Clustered intervals use clusters minus strata degrees of freedom.
 - Bootstrap inference raises for stratified and post-stratified samples.
+
+### Correctness
+
+- Reject non-finite or non-real thresholds (including booleans) in
+  `Sample.share_at_least`.
+- Start `simulate._route(..., routing="systematic")` at its own random offset
+  in `systematic_order` so step 0 to step 1 walks consecutively instead of
+  jumping to an unrelated grid point.
+- Validate coordinates in $O(n)$ in `geoestimate.pipeline` instead of
+  allocating an $O(n^2)$ pairwise distance matrix.
+- Reject duplicate column names and boolean `weights` columns in `Sample`.
+- Accept NumPy integral scalars (`numbers.Integral`, excluding `bool`) for
+  `population_size`, `bootstrap_reps`, and `seed`.
 
 ## 0.1.1 - 2026-09-20
 

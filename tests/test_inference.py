@@ -328,6 +328,11 @@ def test_sample_rejects_duplicate_columns_and_boolean_weights(
         Sample(duplicate)
     with pytest.raises(ValueError, match="not boolean"):
         Sample(frames.assign(w=True), weights="w")
+    with pytest.raises(ValueError, match="not boolean"):
+        Sample(
+            frames.assign(w=pd.Series([True] * len(frames), dtype=object)),
+            weights="w",
+        )
 
 
 def test_numpy_integral_options_are_supported(frames: pd.DataFrame) -> None:

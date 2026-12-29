@@ -69,7 +69,9 @@ class Sample:
         if weights is None:
             weight_values = np.ones(len(copied), dtype=float)
         else:
-            if pd.api.types.is_bool_dtype(copied[weights]):
+            if pd.api.types.is_bool_dtype(copied[weights]) or any(
+                isinstance(value, bool) for value in copied[weights]
+            ):
                 raise ValueError(f"column {weights!r} must be numeric, not boolean")
             try:
                 weight_values = copied[weights].to_numpy(dtype=float)
@@ -178,9 +180,17 @@ class Sample:
                 f"sample cells: {sorted(map(repr, present))}, "
                 f"shares cells: {sorted(map(repr, shares))}"
             )
-        targets = np.array([float(shares[cell]) for cell in unique_cells])
-        if np.any(targets <= 0) or not np.isclose(targets.sum(), 1.0):
+        raw_shares = [shares[cell] for cell in unique_cells]
+        if any(isinstance(value, bool) for value in raw_shares):
             raise ValueError("shares must be positive and sum to one")
+        targets = np.array([float(value) for value in raw_shares])
+        if (
+            not np.all(np.isfinite(targets))
+            or np.any(targets <= 0)
+            or not np.isclose(targets.sum(), 1.0, rtol=1e-9, atol=1e-9)
+        ):
+            raise ValueError("shares must be positive and sum to one")
+        targets = targets / targets.sum()
 
         return self._with_design(
             replace(self._design, cells=cells.astype(int), cell_shares=targets)

@@ -42,8 +42,8 @@ large share of the population.
 
 - Without a cluster, it reports an iid standard error and normal interval.
 - With a cluster, it sums linearized contributions within clusters, applies the
-  finite-cluster correction, and reports a Student-t interval with `G - 1`
-  degrees of freedom.
+  finite-cluster correction, and reports a Student-t interval with `G - H`
+  degrees of freedom (clusters minus strata, or `G - 1` when unstratified).
 
 Clusters must be independent sampling or collection units. Spatial proximity
 or outcome correlation alone does not decide whether clustering is appropriate.
