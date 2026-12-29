@@ -99,6 +99,8 @@ addopts = ["-ra", "--strict-config", "--strict-markers"]
 source = ["src"]
 
 [tool.preen]
+# pillow 13.0.0 is the latest PyPI release; drop once a fix for CVE-2026-137940 ships.
+audit_ignore = ["CVE-2026-137940"]
 
 [tool.ruff]
 line-length = 88
