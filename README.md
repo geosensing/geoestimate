@@ -6,7 +6,7 @@ Design-aware estimates for spatial observation samples.
 [![Downloads](https://static.pepy.tech/badge/geoestimate)](https://pepy.tech/projects/geoestimate)
 [![CI](https://github.com/geosensing/geoestimate/actions/workflows/ci.yml/badge.svg)](https://github.com/geosensing/geoestimate/actions/workflows/ci.yml)
 [![Docs](https://github.com/geosensing/geoestimate/actions/workflows/docs.yml/badge.svg)](https://geosensing.github.io/geoestimate/)
-[![Python 3.12+](https://img.shields.io/badge/python-3.12+-blue.svg)](https://www.python.org/downloads/)
+[![Python 3.13+](https://img.shields.io/badge/python-3.13+-blue.svg)](https://www.python.org/downloads/)
 
 `geoestimate` estimates means, population totals, ratios of totals, and means
 of row-level ratios. It reports iid, cluster-sandwich, or pairs-bootstrap
