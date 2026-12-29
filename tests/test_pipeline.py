@@ -29,6 +29,24 @@ def test_points_from_segments_interpolates_interior_points() -> None:
     assert points["latitude"].tolist() == pytest.approx([0.5, 1.5])
 
 
+def test_points_from_roads_validates_without_pairwise_matrix(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def _forbid_matrix(*args: object, **kwargs: object) -> None:
+        raise AssertionError("haversine_matrix should not be called for validation")
+
+    monkeypatch.setattr(pipeline, "haversine_matrix", _forbid_matrix)
+    existing = pd.DataFrame(
+        {"longitude": [0.0, 1.0], "latitude": [0.0, 1.0], "extra": ["a", "b"]}
+    )
+    out = points_from_roads(existing, per_segment=3)
+    assert list(out.columns) == ["longitude", "latitude"]
+    assert len(out) == 2
+
+    with pytest.raises(ValueError, match="latitude"):
+        points_from_roads(pd.DataFrame({"longitude": [0.0], "latitude": [100.0]}))
+
+
 def test_assign_visit_times_keeps_visits_inside_shifts() -> None:
     points = pd.DataFrame(
         {"longitude": [0.0, 0.001, 0.002, 0.003], "latitude": [0.0] * 4}

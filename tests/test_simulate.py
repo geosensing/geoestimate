@@ -5,6 +5,8 @@ from geoestimate.simulate import (
     Pipeline,
     PopulationFactory,
     SimConfig,
+    _route,
+    _systematic_order,
     collect,
     evaluate_scene,
     run_pipeline,
@@ -128,3 +130,22 @@ def test_scene_arrays_must_align() -> None:
             np.array([60.0, 120.0]),
             cfg,
         )
+
+
+def test_systematic_route_starts_at_its_own_order_offset() -> None:
+    cfg = small_config(grid_n=6, shift_min=60.0, speed_m_per_min=80.0, dwell_min=1.0)
+    population = PopulationFactory(cfg).draw(np.random.default_rng(0))
+    order = _systematic_order(population)
+    n = len(order)
+    visited, _, _ = _route(
+        population,
+        Pipeline("systematic", routing="systematic"),
+        0.0,
+        cfg,
+        np.random.default_rng(42),
+        order,
+    )
+    assert len(visited) >= 3
+    positions = [int(np.where(order == idx)[0][0]) for idx in visited]
+    expected = [(positions[0] + step) % n for step in range(len(positions))]
+    assert positions == expected

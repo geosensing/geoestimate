@@ -333,12 +333,15 @@ def _route(
     t = start_time_min
     budget = cfg.shift_min
 
-    start = int(rng.integers(n))
-    cur = start
     available = np.ones(n, dtype=bool)
-
-    # Position within the systematic order (start at a random offset).
-    sys_pos = int(rng.integers(n)) if pipe.routing == "systematic" else 0
+    if pipe.routing == "systematic":
+        # Start at a random offset in the systematic order so step 0 -> step 1
+        # follows the snake rather than jumping to an unrelated point.
+        sys_pos = int(rng.integers(n))
+        cur = int(systematic_order[sys_pos])
+    else:
+        sys_pos = 0
+        cur = int(rng.integers(n))
 
     while True:
         if available[cur]:
