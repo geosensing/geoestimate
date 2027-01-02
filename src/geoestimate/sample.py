@@ -1,16 +1,20 @@
 """Sample declaration and estimation methods."""
 
-from collections.abc import Mapping
 from copy import copy
 from dataclasses import replace
 from numbers import Integral, Real
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 import numpy as np
 import pandas as pd
 
 from .inference import _Design, _Estimand, _run_inference
-from .types import Estimate, InferenceMethod
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
+    from pathlib import Path
+
+    from .types import Estimate, InferenceMethod
 
 
 class Sample:
@@ -139,13 +143,13 @@ class Sample:
         cluster: str | None = None,
         weights: str | None = None,
         strata: str | None = None,
-    ) -> "Sample":
+    ) -> Sample:
         """Read a Parquet, CSV, or TSV file and construct a sample."""
         from .io import _read_table
 
         return cls(_read_table(path), cluster=cluster, weights=weights, strata=strata)
 
-    def post_stratify(self, by: str, shares: Mapping[object, float]) -> "Sample":
+    def post_stratify(self, by: str, shares: Mapping[object, float]) -> Sample:
         """Rescale weights so each cell of ``by`` has a known population share.
 
         Use this when the sample's mix differs from the population's for a
@@ -196,7 +200,7 @@ class Sample:
             replace(self._design, cells=cells.astype(int), cell_shares=targets)
         )
 
-    def _with_design(self, design: _Design) -> "Sample":
+    def _with_design(self, design: _Design) -> Sample:
         """Return a sample over the same rows under another design."""
         self_copy = copy(self)
         self_copy._design = design  # noqa: SLF001

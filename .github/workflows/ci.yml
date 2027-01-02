@@ -24,7 +24,7 @@ jobs:
     with:
       run-lower-bounds: true
       wheel-import: geoestimate
-      python-versions: '["3.13", "3.14"]'
+      python-versions: '["3.14"]'
       # Measured 83%; three points of headroom.
       coverage-floor: 80
       run-preen: true

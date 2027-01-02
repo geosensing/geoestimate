@@ -33,13 +33,16 @@ same code path as real data.
 """
 
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
 import numpy as np
 import pandas as pd
 
 from .sample import Sample
 from .spatial import dependence_diagnostics, haversine_matrix
-from .types import InferenceMethod
+
+if TYPE_CHECKING:
+    from .types import InferenceMethod
 
 
 def _expit(x: np.ndarray) -> np.ndarray:

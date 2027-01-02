@@ -1,4 +1,4 @@
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 import numpy as np
 import pandas as pd
@@ -13,6 +13,9 @@ from geoestimate.pipeline import (
     make_scene,
     points_from_roads,
 )
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 
 def test_points_from_segments_interpolates_interior_points() -> None:
