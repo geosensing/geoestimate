@@ -4,6 +4,11 @@ This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased
 
+## 0.3.0 - 2027-01-02
+
+- Require Python 3.14 or later. Python 3.13 users can stay on 0.2.0.
+- Require SciPy 1.16.1 or later.
+
 ## 0.2.0 - 2026-12-28
 
 ### Added

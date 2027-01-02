@@ -1,6 +1,6 @@
 .PHONY: install lint format typecheck docstrings check test ci-docker docs build clean
 
-PYTHON_VERSIONS ?= 3.13 3.14
+PYTHON_VERSIONS ?= 3.14
 
 install:        ## Sync all dependency groups into the uv environment
 	uv sync --all-groups
@@ -29,14 +29,15 @@ check:          ## Everything CI runs
 test:           ## Run the test suite
 	uv run pytest
 
-ci-docker:      ## Test each supported Python version in a standard uv image
+ci-docker:      ## Test each supported Python version in a standard Python image
 	@for version in $(PYTHON_VERSIONS); do \
 		docker run --rm \
 			-v "$$(pwd):/workspace" -w /workspace \
 			-e UV_PROJECT_ENVIRONMENT=/tmp/geoestimate-venv \
 			-e UV_PYTHON=$$version -e UV_PYTHON_DOWNLOADS=never \
-			"ghcr.io/astral-sh/uv:python$$version-bookworm" \
-			sh -c 'uv sync --all-groups --frozen && uv run pytest' || exit 1; \
+			"python:$$version-slim" \
+			sh -ec 'apt-get update -qq && apt-get install -y -qq --no-install-recommends git && \
+			python -m pip install --no-cache-dir uv && uv sync --all-groups --frozen && uv run --frozen pytest' || exit 1; \
 	done
 
 docs:           ## Build the HTML documentation
