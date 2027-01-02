@@ -370,3 +370,14 @@ def test_diagnostics_match_direct_definitions(frames: pd.DataFrame) -> None:
     assert diagnostics.effective_sample_size == pytest.approx(
         len(frames) / diagnostics.design_effect
     )
+
+
+def test_public_sample_annotations_resolve() -> None:
+    from typing import get_type_hints
+
+    from geoestimate.types import InferenceMethod
+
+    assert get_type_hints(Sample.from_file)["return"] is Sample
+    assert get_type_hints(Sample.mean)["return"] is Estimate
+    assert get_type_hints(Sample.mean)["inference"] == InferenceMethod
+    assert get_type_hints(Sample.post_stratify)["return"] is Sample

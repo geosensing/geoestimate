@@ -1,20 +1,16 @@
 """Sample declaration and estimation methods."""
 
+from collections.abc import Mapping  # noqa: TC003 - runtime annotations
 from copy import copy
 from dataclasses import replace
 from numbers import Integral, Real
-from typing import TYPE_CHECKING
+from pathlib import Path  # noqa: TC003 - runtime annotations
 
 import numpy as np
 import pandas as pd
 
 from .inference import _Design, _Estimand, _run_inference
-
-if TYPE_CHECKING:
-    from collections.abc import Mapping
-    from pathlib import Path
-
-    from .types import Estimate, InferenceMethod
+from .types import Estimate, InferenceMethod  # noqa: TC001 - runtime annotations
 
 
 class Sample:
