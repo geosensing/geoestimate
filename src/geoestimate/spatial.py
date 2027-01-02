@@ -284,7 +284,7 @@ def fit_variogram(
             bounds=bounds,
             maxfev=10_000,
         )
-    except (RuntimeError, ValueError):
+    except RuntimeError, ValueError:
         return nan
 
     nugget = float(popt[0])

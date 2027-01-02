@@ -7,7 +7,7 @@ name = "geoestimate"
 version = "0.2.0"
 description = "Design-aware means, totals and ratios with standard errors for spatial field samples"
 readme = "README.md"
-requires-python = ">=3.13"
+requires-python = ">=3.14"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [
@@ -21,8 +21,8 @@ classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Science/Research",
     "Topic :: Scientific/Engineering :: Information Analysis",
-    "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "Typing :: Typed",
 ]
 dependencies = [
@@ -31,7 +31,7 @@ dependencies = [
     # pandas.read_parquet needs an engine; pyarrow is the one it prefers.
     "pyarrow>=27.0.0",
     "polars>=2.2.0",
-    "scipy>=1.16.0",
+    "scipy>=1.16.1",
     "svy>=2026.1.1,<2026.2",
 ]
 
@@ -104,7 +104,7 @@ audit_ignore = ["CVE-2026-137940"]
 
 [tool.ruff]
 line-length = 88
-target-version = "py313"
+target-version = "py314"
 
 [tool.ruff.lint]
 external = ["DOC"]
