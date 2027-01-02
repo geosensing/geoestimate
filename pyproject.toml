@@ -22,7 +22,6 @@ classifiers = [
     "Intended Audience :: Science/Research",
     "Topic :: Scientific/Engineering :: Information Analysis",
     "Programming Language :: Python :: 3.14",
-    "Programming Language :: Python :: 3.15",
     "Typing :: Typed",
 ]
 dependencies = [
